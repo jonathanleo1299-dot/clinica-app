@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare Clinic - Gestión de Citas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Usamos jsDelivr para la versión unminified e ignorar los errores de map de unpkg -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+    <!-- Topbar Navigation -->
+    <nav class="navbar" id="main-nav" style="display: none;">
+        <div class="logo">
+            <i data-lucide="crosshair"></i>
+            <span>MediCare</span>
+        </div>
+        <div class="user-profile">
+            <i data-lucide="user-circle"></i>
+            <span id="current-user-name">Usuario</span>
+            <button class="btn-danger btn-small" onclick="logout()" style="margin-left: 10px;">Salir</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- ROLE SELECTION VIEW -->
+        <section id="view-role-selection" class="view-section active" style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 80vh; text-align: center;">
+            <div style="margin-bottom: 2rem;">
+                <div style="display:inline-block; border-left: 4px solid #0D9488; padding-left: 10px; margin-bottom: 1rem;">
+                    <h2 style="color: #1E293B; letter-spacing: 1px; margin: 0; font-size: 1.2rem;">PERFILES</h2>
+                </div>
+                <p style="color: #64748B; margin-bottom:0.5rem; font-size: 1.1rem;">Selecciona tu perfil para iniciar sesión en</p>
+                <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:0.5rem;">
+                    <i data-lucide="crosshair" style="width: 38px; height: 38px; color:var(--primary-teal)"></i>
+                    <h1 style="color: var(--primary-teal); font-size: 3rem; margin: 0; letter-spacing:-1px;">MediCare</h1>
+                </div>
+                <p style="color: #1E293B; font-weight: 700; font-size:1.1rem; margin-bottom: 0.5rem;">Pacientes, Doctores y Administradores</p>
+                <p style="color: #94A3B8; font-size: 1rem;">Accede a tus funcionalidades específicas.</p>
+            </div>
+
+            <div style="display: flex; gap: 2.5rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; max-width: 900px;">
+                <!-- Paciente -->
+                <div class="card glass" style="text-align: center; width: 260px; padding: 2rem 1.5rem; border-top: 5px solid #93C5FD; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <i data-lucide="user" style="width: 60px; height: 60px; color: #60A5FA; margin-bottom: 1rem; margin-left:auto; margin-right:auto; display:block;"></i>
+                    <h2 style="color: #1E293B; font-size: 1.4rem; margin-bottom: 0.5rem;">Paciente</h2>
+                    <p style="color: #94A3B8; font-size: 0.95rem; margin-bottom: 1.5rem; line-height:1.4;">¡Conéctate y Explora: Acceso Pacientes!</p>
+                    <button onclick="selectRoleRoute('patient')" class="btn-primary" style="background: linear-gradient(to right, #60A5FA, #3B82F6); border-radius: 25px; padding: 12px; width: 100%; box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);">Ingresar</button>
+                </div>
+                
+                <!-- Doctor -->
+                <div class="card glass" style="text-align: center; width: 260px; padding: 2rem 1.5rem; border-top: 5px solid #34D399; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <i data-lucide="stethoscope" style="width: 60px; height: 60px; color: #10B981; margin-bottom: 1rem; margin-left:auto; margin-right:auto; display:block;"></i>
+                    <h2 style="color: #1E293B; font-size: 1.4rem; margin-bottom: 0.5rem;">Doctor</h2>
+                    <p style="color: #94A3B8; font-size: 0.95rem; margin-bottom: 1.5rem; line-height:1.4;">Accede a tu espacio de atención y agendas.</p>
+                    <button onclick="selectRoleRoute('doctor')" class="btn-primary" style="background: #10B981; border-radius: 25px; padding: 12px; width: 100%; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);">Ingresar</button>
+                </div>
+
+                <!-- Admin -->
+                <div class="card glass" style="text-align: center; width: 260px; padding: 2rem 1.5rem; border-top: 5px solid #94A3B8; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <i data-lucide="settings" style="width: 60px; height: 60px; color: #64748B; margin-bottom: 1rem; margin-left:auto; margin-right:auto; display:block;"></i>
+                    <h2 style="color: #1E293B; font-size: 1.4rem; margin-bottom: 0.5rem;">Administrador</h2>
+                    <p style="color: #94A3B8; font-size: 0.95rem; margin-bottom: 1.5rem; line-height:1.4;">Gestión eficiente de la clínica en tus manos.</p>
+                    <button onclick="selectRoleRoute('admin')" class="btn-primary" style="background: #475569; border-radius: 25px; padding: 12px; width: 100%; box-shadow: 0 4px 10px rgba(71, 85, 105, 0.3);">Ingresar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PACIENTE AUTH VIEW -->
+        <section id="view-auth-patient" class="view-section hidden" style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+            <div class="card glass" style="max-width: 400px; width: 100%; padding: 2rem; position: relative;">
+                <button onclick="returnToRoles()" style="position:absolute; top:15px; left:15px; background:none; border:none; cursor:pointer; color:var(--primary-blue);" title="Volver a Perfiles"><i data-lucide="arrow-left"></i></button>
+                <div class="logo" style="justify-content: center; margin-bottom: 1rem; font-size: 2rem;">
+                    <i data-lucide="user" style="width: 32px; height: 32px;"></i>
+                    <span>Portal Paciente</span>
+                </div>
+                <h2 style="text-align: center; border-bottom: none; margin-bottom: 0.5rem; color: var(--primary-blue);" id="auth-patient-title">Iniciar Sesión</h2>
+                <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;" id="auth-patient-subtitle">Ingresa tu usuario y contraseña.</p>
+                
+                <form id="auth-form-patient">
+                    <div class="form-group">
+                        <label for="auth-patient-cedula" id="lbl-auth-patient-cedula">Cédula o Usuario:</label>
+                        <input type="text" id="auth-patient-cedula" required placeholder="Tu usuario (ej. 0706252491)" oninput="if(window.loginMode==='register') this.value = this.value.replace(/[^0-9]/g, '')">
+                    </div>
+                    <div class="form-group">
+                        <label for="auth-patient-password" id="lbl-auth-patient-password">Contraseña:</label>
+                        <input type="password" id="auth-patient-password" required placeholder="••••••••" oninput="if(window.loginMode==='register') this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '')">
+                    </div>
+                    <button type="submit" id="btn-submit-auth-patient" class="btn-primary full-width" style="justify-content: center;">Ingresar al Sistema</button>
+                </form>
+
+                <div style="text-align: center; margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <button type="button" onclick="toggleLoginMode()" id="btn-toggle-login" style="background: none; border: none; color: var(--primary-blue); cursor: pointer; font-weight: 600; text-decoration: underline;">¿Eres Paciente Nuevo? Regístrate Aquí</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- DOCTOR AUTH VIEW -->
+        <section id="view-auth-doctor" class="view-section hidden" style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+            <div class="card glass" style="max-width: 400px; width: 100%; padding: 2rem; position: relative; border-top: 5px solid #10B981;">
+                <button onclick="returnToRoles()" style="position:absolute; top:15px; left:15px; background:none; border:none; cursor:pointer; color:#10B981;" title="Volver a Perfiles"><i data-lucide="arrow-left"></i></button>
+                <div class="logo" style="justify-content: center; margin-bottom: 1rem; font-size: 2rem;">
+                    <i data-lucide="stethoscope" style="width: 38px; height: 38px; color:#10B981;"></i>
+                    <span style="color:#10B981;">Panel Médico</span>
+                </div>
+                <h2 style="text-align: center; border-bottom: none; margin-bottom: 0.5rem; color: #1E293B;">Acceso Restringido</h2>
+                <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;">Ingresa tus credenciales profesionales.</p>
+                
+                <form id="auth-form-doctor">
+                    <div class="form-group">
+                        <label for="auth-doctor-user">Código Médico (Usuario):</label>
+                        <input type="text" id="auth-doctor-user" required placeholder="Tu usuario asignado"  style="border-color: #A7F3D0;">
+                    </div>
+                    <div class="form-group">
+                        <label for="auth-doctor-pass">Contraseña:</label>
+                        <input type="password" id="auth-doctor-pass" required placeholder="••••••••" style="border-color: #A7F3D0;">
+                    </div>
+                    <button type="submit" class="btn-primary full-width" style="background: #10B981; justify-content: center;">Ingresar a Consultorio</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ADMIN AUTH VIEW -->
+        <section id="view-auth-admin" class="view-section hidden" style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+            <div class="card glass" style="max-width: 400px; width: 100%; padding: 2rem; position: relative; border-top: 5px solid #334155; background: #F8FAFC;">
+                <button onclick="returnToRoles()" style="position:absolute; top:15px; left:15px; background:none; border:none; cursor:pointer; color:#334155;" title="Volver a Perfiles"><i data-lucide="arrow-left"></i></button>
+                <div class="logo" style="justify-content: center; margin-bottom: 1rem; font-size: 2rem;">
+                    <i data-lucide="shield-check" style="width: 38px; height: 38px; color:#334155;"></i>
+                    <span style="color:#334155;">MediCare Core</span>
+                </div>
+                <h2 style="text-align: center; border-bottom: none; margin-bottom: 0.5rem; color: #0F172A;">Administración</h2>
+                <p style="text-align: center; color: #64748B; margin-bottom: 2rem;">Control maestro del sistema clínico.</p>
+                
+                <form id="auth-form-admin">
+                    <div class="form-group">
+                        <label for="auth-admin-user">Credencial Maestra:</label>
+                        <input type="text" id="auth-admin-user" required placeholder="Usuario administrador" style="border-color: #CBD5E1;">
+                    </div>
+                    <div class="form-group">
+                        <label for="auth-admin-pass">Clave Secreta:</label>
+                        <input type="password" id="auth-admin-pass" required placeholder="••••••••" style="border-color: #CBD5E1;">
+                    </div>
+                    <button type="submit" class="btn-primary full-width" style="background: #334155; justify-content: center;">Ingresar al Core</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- PACIENTE VIEW -->
+        <section id="view-patient" class="view-section hidden">
+            <header class="section-header">
+                <div>
+                    <h1>Portal del Paciente</h1>
+                    <p>Gestiona tus próximas citas y tu historial médico.</p>
+                    <a href="https://maps.google.com/?q=Milagro,+Ecuador" target="_blank" style="display:inline-flex; align-items:center; gap:0.3rem; margin-top:0.5rem; color:var(--primary-teal); font-weight:600; text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                        <i data-lucide="map-pin" style="width:18px;height:18px"></i> Clínica MediCare - Sede Milagro (Abrir mapas)
+                    </a>
+                </div>
+                <button class="btn-primary" onclick="openBookingModal()">
+                    <i data-lucide="calendar-plus"></i> Nueva Cita
+                </button>
+            </header>
+
+            <div class="dashboard-grid">
+                <div class="card glass">
+                    <h2><i data-lucide="calendar-clock"></i> Próximas Citas</h2>
+                    <div id="patient-upcoming-appointments" class="list-container">
+                        <!-- Citas aquí -->
+                    </div>
+                </div>
+                <div class="card glass">
+                    <h2><i data-lucide="history"></i> Historial Reciente</h2>
+                    <div id="patient-history-appointments" class="list-container">
+                        <!-- Historial aquí -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DOCTOR VIEW -->
+        <section id="view-doctor" class="view-section hidden">
+            <header class="section-header">
+                <div>
+                    <h1>Panel del Médico</h1>
+                    <p>Bienvenido. Aquí está su agenda de citas.</p>
+                </div>
+                <div style="display:flex; gap: 8px;">
+                    <button class="btn-primary" style="background:#8B5CF6;" onclick="document.getElementById('doctor-profile-modal').classList.remove('hidden')"><i data-lucide="user-cog"></i> Configurar Perfil</button>
+                </div>
+            </header>
+
+            <div class="stats-row" id="doc-finance-row" style="margin-bottom: 2rem;">
+                <div class="stat-card" style="border-left: 4px solid #10B981;">
+                    <i data-lucide="dollar-sign" style="color: #10B981;"></i>
+                    <div class="stat-info">
+                        <h3>Ingresos Totales (Mes)</h3>
+                        <p id="doc-stat-month" style="font-size:1.8rem;">$0.00</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="border-left: 4px solid #3B82F6;">
+                    <i data-lucide="credit-card" style="color: #3B82F6;"></i>
+                    <div class="stat-info">
+                        <div style="display:flex; justify-content:space-between; width:100%; gap: 1rem;">
+                            <div>
+                                <h3 style="font-size:0.8rem; color:var(--text-muted);">Efectivo</h3>
+                                <p id="doc-stat-cash" style="font-size:1.2rem;">$0</p>
+                            </div>
+                            <div>
+                                <h3 style="font-size:0.8rem; color:var(--text-muted);">Tarjetas</h3>
+                                <p id="doc-stat-card" style="font-size:1.2rem;">$0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card glass full-width">
+                    <h2><i data-lucide="list-todo"></i> Citas Programadas (Hoy/Semana)</h2>
+                    <div class="table-container">
+                        <table id="doctor-appointments-table">
+                            <thead>
+                                <tr>
+                                    <th>Paciente</th>
+                                    <th>Fecha y Hora</th>
+                                    <th>Motivo</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Citas del doctor -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN VIEW -->
+        <section id="view-admin" class="view-section hidden">
+            <header class="section-header">
+                <div style="flex: 1;">
+                    <h1>Administración Global</h1>
+                    <p>Métricas y control general de la clínica.</p>
+                    <a href="https://maps.google.com/?q=Milagro,+Ecuador" target="_blank" style="display:inline-flex; align-items:center; gap:0.3rem; margin-top:0.5rem; color:var(--primary-teal); font-weight:600; text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                        <i data-lucide="map-pin" style="width:18px;height:18px"></i> Clínica MediCare - Sede Milagro (Abrir mapas)
+                    </a>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button class="btn-primary" style="background: var(--primary-blue);" onclick="exportPatientsToExcel()">
+                        <i data-lucide="download"></i> Excel
+                    </button>
+                    <a href="https://docs.google.com/spreadsheets/d/13zChKxzhvBklBisFo_rwEDm42jmY70BAsfAp7uAjobY/edit#gid=0" target="_blank" class="btn-primary" style="background: #10B981; text-decoration: none; border: none; cursor: pointer;">
+                        <i data-lucide="cloud"></i> Drive
+                    </a>
+                    <button class="btn-primary" style="background: #475569;" onclick="exportBackupJSON()">
+                        <i data-lucide="hard-drive-download"></i> Crear Respaldo
+                    </button>
+                    <button class="btn-primary" style="background: #DC2626;" onclick="document.getElementById('file-restore-backup').click()">
+                        <i data-lucide="hard-drive-upload"></i> Restaurar
+                    </button>
+                    <input type="file" id="file-restore-backup" style="display:none;" accept=".json" onchange="importBackupJSON(event)">
+                </div>
+            </header>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <i data-lucide="users"></i>
+                    <div class="stat-info">
+                        <h3>Pacientes registrados</h3>
+                        <p id="stat-patients">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i data-lucide="stethoscope"></i>
+                    <div class="stat-info">
+                        <h3>Médicos activos</h3>
+                        <p id="stat-doctors">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i data-lucide="calendar-check-2"></i>
+                    <div class="stat-info">
+                        <h3>Citas Totales</h3>
+                        <p id="stat-appointments">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-row" id="finance-row" style="margin-top: 1rem;">
+                <div class="stat-card" style="border-left: 4px solid #10B981;">
+                    <i data-lucide="dollar-sign" style="color: #10B981;"></i>
+                    <div class="stat-info">
+                        <h3>Ingresos del Mes</h3>
+                        <p id="stat-finance-month" style="font-size:1.8rem;">$0.00</p>
+                    </div>
+                </div>
+                <div class="stat-card" style="border-left: 4px solid #F59E0B; display:flex; padding:1.5rem;">
+                    <div class="stat-info" style="width:100%; display:flex; justify-content:space-between; gap:2rem;">
+                        <div>
+                            <h3 style="font-size:0.9rem; color:var(--text-muted);"><i data-lucide="banknote" style="width:14px; display:inline-block;"></i> Efectivo Total</h3>
+                            <p id="stat-finance-cash" style="font-size:1.5rem; color:#333;">$0.00</p>
+                        </div>
+                        <div>
+                            <h3 style="font-size:0.9rem; color:var(--text-muted);"><i data-lucide="credit-card" style="width:14px; display:inline-block;"></i> Tarjetas Total</h3>
+                            <p id="stat-finance-card" style="font-size:1.5rem; color:#333;">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card glass">
+                    <h2><i data-lucide="users"></i> Lista de Pacientes</h2>
+                    <div class="table-container">
+                        <table id="admin-patients-table">
+                            <thead>
+                                <tr>
+                                    <th>Cédula</th>
+                                    <th>Nombre</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card glass">
+                    <h2><i data-lucide="stethoscope"></i> Directorio Médico</h2>
+                    <div class="table-container">
+                        <table id="admin-doctors-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Costo de Cita</th>
+                                    <th>Consulta (min)</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card glass full-width">
+                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                         <h2 style="margin:0;"><i data-lucide="clipboard-list"></i> Todas las Citas</h2>
+                         <input type="text" id="admin-search-citas" placeholder="🔍 Buscar por paciente o cédula..." onkeyup="filterAdminCitas()" style="padding: 0.6rem; border: 1px solid var(--border-color); border-radius: 8px; width: 100%; max-width: 300px; background: rgba(255,255,255,0.8); font-family: inherit;">
+                     </div>
+                    <div class="table-container">
+                        <table id="admin-appointments-table">
+                            <thead>
+                                <tr>
+                                    <th>Paciente</th>
+                                    <th>Médico</th>
+                                    <th>Fecha y Hora</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Todas las citas -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- NEW APPOINTMENT MODAL -->
+    <div id="booking-modal" class="modal-overlay hidden">
+        <div class="modal-content glass">
+            <button class="close-modal" onclick="closeBookingModal()"><i data-lucide="x"></i></button>
+            <div class="stepper">
+                <div class="step active" id="step-indicator-1">1. Especialidad</div>
+                <div class="step" id="step-indicator-2">2. Médico</div>
+                <div class="step" id="step-indicator-3">3. Fecha/Hora</div>
+            </div>
+
+            <div id="step-1" class="booking-step">
+                <h2>Elige una Especialidad</h2>
+                <div class="specialty-grid" id="specialty-list">
+                </div>
+            </div>
+
+            <div id="step-2" class="booking-step hidden">
+                <h2>Elige un Médico</h2>
+                <button class="btn-back" onclick="goToStep(1)"><i data-lucide="arrow-left"></i> Volver</button>
+                <div class="doctor-list" id="doctor-list">
+                </div>
+            </div>
+
+            <div id="step-3" class="booking-step hidden">
+                <h2>Selecciona Fecha y Hora</h2>
+                <button class="btn-back" onclick="goToStep(2)"><i data-lucide="arrow-left"></i> Volver</button>
+                <form id="booking-form">
+                    <div class="form-group">
+                        <label for="booking-date">Fecha:</label>
+                        <input type="date" id="booking-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Horarios Disponibles:</label>
+                        <div class="time-slots" id="time-slots">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="booking-reason">Motivo de consulta:</label>
+                        <textarea id="booking-reason" rows="2" placeholder="Describe brevemente tus síntomas" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="booking-attachment">Subir evidencia (Foto de accidente, exámen, etc):</label>
+                        <input type="file" id="booking-attachment" accept="image/*" style="width: 100%; border: 1px solid var(--border-color); padding: 8px; border-radius: 8px;">
+                        <small id="attachment-status" style="color: var(--primary-teal); display: block; margin-top: 4px; font-weight: bold;"></small>
+                    </div>
+
+                    <div style="background: rgba(13, 148, 136, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 1rem; margin-top: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <strong>Valor de la Cita:</strong>
+                            <span id="booking-price-display" style="font-size: 1.2rem; font-weight: bold; color: var(--primary-teal);">$0.00</span>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="booking-payment">Método de Pago Preferido:</label>
+                            <select id="booking-payment" required style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                <option value="" disabled selected>Seleccione método...</option>
+                                <option value="Efectivo">💵 Efectivo (Pagará en Caja)</option>
+                                <option value="Tarjeta">💳 Tarjeta (Crédito / Débito)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary full-width" id="btn-confirm-booking" disabled>Confirmar Cita</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    
+    <!-- ATTACHMENT VIEWER MODAL -->
+    <div id="attachment-modal" class="modal-overlay hidden" style="z-index: 2000;">
+        <div class="modal-content glass" style="max-width: 600px; text-align: center;">
+            <button class="close-modal" onclick="document.getElementById('attachment-modal').classList.add('hidden')"><i data-lucide="x"></i></button>
+            <h2 style="margin-bottom: 1rem; color: var(--primary-blue);">Evidencia Médica Subida</h2>
+            <div style="background: rgba(0,0,0,0.05); padding: 10px; border-radius: 8px;">
+                <img id="attachment-img" src="" style="max-width: 100%; max-height: 70vh; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            </div>
+        </div>
+    </div>
+    </div>
+    
+    <!-- DOCTOR PROFILE MODAL -->
+    <div id="doctor-profile-modal" class="modal-overlay hidden" style="z-index: 2000;">
+        <div class="modal-content glass" style="max-width: 600px;">
+            <button class="close-modal" onclick="document.getElementById('doctor-profile-modal').classList.add('hidden')"><i data-lucide="x"></i></button>
+            <h2 style="margin-bottom: 1rem; color: var(--primary-blue);">Mi Perfil Médico</h2>
+            
+            <form id="doctor-profile-form">
+                <div style="display:flex; gap:1.5rem; align-items:flex-start; margin-bottom: 1.5rem; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:150px; text-align:center;">
+                        <img id="doc-profile-preview" src="https://via.placeholder.com/150?text=Foto" style="width:120px; height:120px; object-fit:cover; border-radius:50%; border:4px solid #E2E8F0; margin-bottom:0.5rem; box-shadow:0 4px 6px rgba(0,0,0,0.1);">
+                        <label for="doc-photo-upload" style="display:block; font-size:0.8rem; background:#3B82F6; color:white; padding:5px 10px; border-radius:20px; cursor:pointer; width:fit-content; margin:0 auto;">Cambiar Foto</label>
+                        <input type="file" id="doc-photo-upload" accept="image/*" style="display:none;" onchange="handleDocPhotoUpload(event)">
+                        <small id="doc-photo-status" style="display:block; margin-top:5px; color:#10B981; font-weight:bold;"></small>
+                    </div>
+                    <div style="flex:2; min-width:250px;">
+                        <label style="font-size:0.85rem; font-weight:600;">Biografía Profesional (Aparece al Paciente):</label>
+                        <textarea id="doc-bio" rows="4" style="width:100%; border:1px solid #ccc; border-radius:4px; padding:0.5rem; resize:vertical; margin-top:0.5rem;" placeholder="Especialista en... con más de 10 años de experiencia..."></textarea>
+                    </div>
+                </div>
+
+                <hr style="margin: 1.5rem 0; border:none; border-top:1px solid #E2E8F0;" />
+
+                <h3 style="font-size:1.1rem; margin-bottom: 1rem; color:#F59E0B;"><i data-lucide="calendar-x-2" style="width:18px;"></i> Mis Vacaciones / Días Libres</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.5rem;">Cualquier fecha que agregues aquí bloqueará automáticamente la agenda, impidiendo reservaciones.</p>
+                <div style="display:flex; gap:10px; margin-bottom:1rem;">
+                    <input type="date" id="doc-vacation-date" style="flex:1; padding:0.5rem; border:1px solid #ccc; border-radius:4px;">
+                    <button type="button" class="btn-primary" onclick="addDoctorVacation()" style="background:#10B981;">Añadir Día Libre</button>
+                </div>
+                <div id="doc-vacation-list" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:1rem; min-height:40px; background:rgba(0,0,0,0.02); padding:10px; border-radius:6px;">
+                    <!-- Vacation tags go here -->
+                </div>
+
+                <button type="button" class="btn-primary full-width" onclick="saveDoctorProfile()" style="background:#8B5CF6; margin-top:1rem;">Guardar Todos los Cambios</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- MEDICAL HISTORY MODAL -->
+    <div id="history-modal" class="modal-overlay hidden" style="z-index: 2100;">
+        <div class="modal-content glass" style="max-width: 700px; width: 90%;">
+            <button class="close-modal" onclick="document.getElementById('history-modal').classList.add('hidden')"><i data-lucide="x"></i></button>
+            <h2 id="history-modal-title" style="color:var(--primary-blue); border-bottom:2px solid #E2E8F0; padding-bottom:10px; margin-bottom:20px;">Expediente Clínico</h2>
+            
+            <div id="history-content" style="max-height: 35vh; overflow-y: auto; margin-bottom: 1.5rem; background: rgba(255,255,255,0.5); padding: 15px; border-radius: 8px; border: 1px solid #E2E8F0;">
+                <!-- Records injected here -->
+            </div>
+            
+            <h3 style="font-size:1.1rem; margin-bottom: 1rem; color:#475569;"><i data-lucide="plus-circle" style="width:16px;"></i> Añadir Nueva Evolución</h3>
+            <form id="history-form">
+                <input type="hidden" id="history-patient-id">
+                <div style="display:flex; gap:1rem; margin-bottom:1rem; flex-wrap:wrap;">
+                     <div style="flex:1; min-width:140px;">
+                         <label style="font-size:0.85rem; font-weight:600;">Presión Arterial (TA)</label>
+                         <input type="text" id="history-ta" placeholder="ej. 120/80" style="width:100%; padding:0.5rem; border:1px solid #ccc; border-radius:4px;">
+                     </div>
+                     <div style="flex:1; min-width:140px;">
+                         <label style="font-size:0.85rem; font-weight:600;">Peso (Kg)</label>
+                         <input type="number" id="history-weight" placeholder="ej. 75" style="width:100%; padding:0.5rem; border:1px solid #ccc; border-radius:4px;" step="0.1">
+                     </div>
+                </div>
+                <div class="form-group" style="margin-bottom:1rem;">
+                    <label style="font-size:0.85rem; font-weight:600;">Diagnóstico y Evaluación:</label>
+                    <textarea id="history-diag" required rows="2" style="width:100%; border:1px solid #ccc; border-radius:4px; padding:0.5rem; resize:vertical;"></textarea>
+                </div>
+                <div class="form-group" style="margin-bottom:1rem;">
+                    <label style="font-size:0.85rem; font-weight:600;">Plan y Receta Médica:</label>
+                    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:5px; margin-bottom:8px;">
+                        <button type="button" onclick="injectMedicine('Paracetamol 500mg cada 8 horas')" style="font-size:0.75rem; padding:3px 8px; border-radius:12px; border:1px solid #CBD5E1; background:#F8FAFC; cursor:pointer;" onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='#F8FAFC'">+ Paracetamol</button>
+                        <button type="button" onclick="injectMedicine('Ibuprofeno 400mg cada 8 horas')" style="font-size:0.75rem; padding:3px 8px; border-radius:12px; border:1px solid #CBD5E1; background:#F8FAFC; cursor:pointer;" onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='#F8FAFC'">+ Ibuprofeno</button>
+                        <button type="button" onclick="injectMedicine('Amoxicilina 500mg cada 8 horas')" style="font-size:0.75rem; padding:3px 8px; border-radius:12px; border:1px solid #CBD5E1; background:#F8FAFC; cursor:pointer;" onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='#F8FAFC'">+ Amoxicilina</button>
+                        <button type="button" onclick="injectMedicine('Loratadina 10mg diaria')" style="font-size:0.75rem; padding:3px 8px; border-radius:12px; border:1px solid #CBD5E1; background:#F8FAFC; cursor:pointer;" onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='#F8FAFC'">+ Loratadina</button>
+                        <button type="button" onclick="injectMedicine('Omeprazol 20mg en ayunas')" style="font-size:0.75rem; padding:3px 8px; border-radius:12px; border:1px solid #CBD5E1; background:#F8FAFC; cursor:pointer;" onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='#F8FAFC'">+ Omeprazol</button>
+                    </div>
+                    <textarea id="history-rx" placeholder="Medicamentos, dosis y recomendaciones..." rows="3" style="width:100%; border:1px solid #ccc; border-radius:4px; padding:0.5rem; resize:vertical;"></textarea>
+                </div>
+                <button type="submit" class="btn-primary full-width" style="background:#10B981; margin-top:0.5rem;">Guardar y Firmar en Expediente</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- WHATSAPP FLOATING BUTTON -->
+    <a href="https://wa.me/593963949201" target="_blank" title="Contáctanos por WhatsApp" style="position: fixed; bottom: 25px; right: 25px; background-color: #25D366; color: white; width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); z-index: 1000; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+    </a>
+
+    <!-- FIREBASE SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    
+    <script src="app.js"></script>
+</body>
+</html>
